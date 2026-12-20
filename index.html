@@ -1,0 +1,552 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>KIHEO // RADIO</title>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <style>
+    :root {
+      --bg: #111214;
+      --surface: #1b1d21;
+      --surface-2: #24272d;
+      --text: #f3f4f6;
+      --muted: #9ca3af;
+      --border: #00e676;
+      --shadow: 5px 5px 0px #00e676;
+      --shadow-sm: 3px 3px 0px #00e676;
+      --accent: #00e676;
+      --danger: #ff4757;
+      --warn: #ffa502;
+    }
+
+    [data-theme="light"] {
+      --bg: #f3f2ed;
+      --surface: #ffffff;
+      --surface-2: #f0efe9;
+      --text: #161616;
+      --muted: #57534e;
+      --border: #161616;
+      --shadow: 5px 5px 0px #161616;
+      --shadow-sm: 3px 3px 0px #161616;
+      --accent: #00c864;
+      --danger: #e11d48;
+      --warn: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Courier New', monospace;
+    }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 20px 14px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 640px;
+      background: var(--surface);
+      border: 2.5px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+      padding: 22px;
+    }
+
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 14px;
+      margin-bottom: 18px;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      font-size: 1.25rem;
+      font-weight: 900;
+      letter-spacing: 3px;
+    }
+
+    .clock {
+      font-size: 0.8rem;
+      color: var(--muted);
+      font-weight: bold;
+      margin-top: 4px;
+    }
+
+    .theme-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      padding: 7px 14px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .theme-btn:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--border);
+    }
+
+    .now-playing {
+      background: var(--surface-2);
+      border: 2.5px solid var(--border);
+      border-radius: 20px;
+      padding: 18px;
+      margin-bottom: 18px;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-size: 0.75rem;
+      font-weight: 900;
+      padding: 4px 12px;
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+    }
+
+    .dot {
+      width: 9px;
+      height: 9px;
+      border-radius: 50%;
+      background: var(--danger);
+      display: inline-block;
+    }
+
+    .dot.live {
+      background: var(--accent);
+      box-shadow: 0 0 8px var(--accent);
+    }
+
+    .dot.loading {
+      background: var(--warn);
+    }
+
+    .type-pill {
+      font-size: 0.7rem;
+      font-weight: 900;
+      color: var(--muted);
+      padding: 3px 10px;
+      border: 1.5px solid var(--border);
+      border-radius: 999px;
+    }
+
+    .station-title {
+      font-size: 1.25rem;
+      font-weight: 900;
+      line-height: 1.3;
+    }
+
+    .station-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 3px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .btn-play {
+      background: var(--accent);
+      color: #0b0b0b;
+      border: 2.5px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      padding: 10px 24px;
+      font-size: 0.95rem;
+      font-weight: 900;
+      cursor: pointer;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-play:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--border);
+    }
+
+    .btn-play.playing {
+      background: var(--surface);
+      color: var(--warn);
+    }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 140px;
+    }
+
+    .volume-wrap span {
+      font-size: 0.75rem;
+      font-weight: 900;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+    }
+
+    .list-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      font-weight: 900;
+      color: var(--muted);
+      margin-bottom: 10px;
+      padding: 0 4px;
+    }
+
+    .station-list {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .station-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 13px 16px;
+      border: 2px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface-2);
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.1s ease, background 0.15s ease;
+      gap: 10px;
+    }
+
+    .station-item:hover {
+      transform: translate(-1px, -1px);
+    }
+
+    .station-item:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--border);
+    }
+
+    .station-item.active {
+      background: var(--accent);
+      color: #0b0b0b;
+    }
+
+    .station-item.active .st-sub {
+      color: #1f2937;
+    }
+
+    .st-name {
+      font-weight: 900;
+      font-size: 0.95rem;
+    }
+
+    .st-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .st-tag {
+      font-size: 0.68rem;
+      font-weight: 900;
+      padding: 3px 9px;
+      border: 1.5px solid currentColor;
+      border-radius: 999px;
+      text-transform: uppercase;
+      flex-shrink: 0;
+    }
+
+    .terminal-log {
+      margin-top: 18px;
+      padding-top: 12px;
+      border-top: 1.5px dashed var(--border);
+      font-size: 0.74rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header">
+      <div>
+        <div class="brand">K I H E O // RADIO</div>
+        <div class="clock" id="clock">MEMUAT WAKTU...</div>
+      </div>
+      <button class="theme-btn" id="themeBtn" onclick="toggleTheme()">LIGHT</button>
+    </div>
+
+    <div class="now-playing">
+      <div class="status-row">
+        <div class="badge">
+          <span class="dot" id="statusDot"></span>
+          <span id="statusText">OFFLINE</span>
+        </div>
+        <span class="type-pill" id="typeBadge">--</span>
+      </div>
+      <div class="station-title" id="currentName">PILIH STASIUN</div>
+      <div class="station-sub" id="currentSub">Sinkronisasi langsung dari mail.kiheo.biz.id</div>
+
+      <div class="controls">
+        <button class="btn-play" id="playBtn" onclick="togglePlay()">▶ PLAY</button>
+        <div class="volume-wrap">
+          <span>VOL</span>
+          <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.9" oninput="setVolume(this.value)" />
+        </div>
+      </div>
+    </div>
+
+    <div class="list-header">
+      <span>DAFTAR STASIUN</span>
+      <span id="stationCount">0 AKTIF</span>
+    </div>
+
+    <div class="station-list" id="stationList"></div>
+
+    <div class="terminal-log" id="logLine">&gt; Menghubungkan ke mail.kiheo.biz.id...</div>
+  </div>
+
+  <audio id="audioPlayer" playsinline></audio>
+
+  <script>
+    // Sesuaikan path endpoint JSON list radio di bot.js kamu
+    const API_BASE = "https://mail.kiheo.biz.id";
+    const RADIO_LIST_ENDPOINT = `${API_BASE}/api/radio`;
+    const AUTO_SYNC_INTERVAL_MS = 60000; // Auto-sync tiap 60 detik
+
+    let stations = [];
+    let currentKey = "";
+    let isPlaying = false;
+    let hls = null;
+
+    const audio = document.getElementById("audioPlayer");
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
+    const playBtn = document.getElementById("playBtn");
+    const logLine = document.getElementById("logLine");
+    const stationCount = document.getElementById("stationCount");
+
+    function updateClock() {
+      const now = new Date();
+      const dateStr = now.toLocaleDateString("id-ID", {
+        weekday: "short", day: "2-digit", month: "short", year: "numeric"
+      });
+      const timeStr = now.toLocaleTimeString("id-ID", { hour12: false });
+      document.getElementById("clock").textContent = `${dateStr} | ${timeStr} WIB`;
+    }
+    setInterval(updateClock, 1000);
+    updateClock();
+
+    function setLog(msg) {
+      logLine.textContent = "> " + msg;
+    }
+
+    function setStatus(state, label) {
+      statusDot.className = "dot " + (state === "live" ? "live" : state === "loading" ? "loading" : "");
+      statusText.textContent = label;
+    }
+
+    function toggleTheme() {
+      const html = document.documentElement;
+      const isDark = html.getAttribute("data-theme") === "dark";
+      html.setAttribute("data-theme", isDark ? "light" : "dark");
+      document.getElementById("themeBtn").textContent = isDark ? "DARK" : "LIGHT";
+    }
+
+    function setVolume(val) {
+      audio.volume = parseFloat(val);
+    }
+
+    // Ubah URL stream relatif (misal /api/radio/genfm) menjadi URL penuh ke bot kamu
+    function resolveStreamUrl(rawUrl) {
+      if (!rawUrl) return "";
+      if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) return rawUrl;
+      if (rawUrl.startsWith("/")) return API_BASE + rawUrl;
+      return `${API_BASE}/${rawUrl}`;
+    }
+
+    function getStationKey(st) {
+      return st.id || st.url || st.name;
+    }
+
+    function renderList() {
+      const listEl = document.getElementById("stationList");
+      listEl.innerHTML = "";
+      stationCount.textContent = `${stations.length} AKTIF`;
+
+      stations.forEach((st) => {
+        const key = getStationKey(st);
+        const div = document.createElement("div");
+        div.className = "station-item" + (key === currentKey ? " active" : "");
+        div.onclick = () => playStation(st);
+        div.innerHTML = `
+          <div>
+            <div class="st-name">${st.name}</div>
+            <div class="st-sub">${st.subtitle || "Live Stream"}</div>
+          </div>
+          <span class="st-tag">${st.type || "audio"}</span>
+        `;
+        listEl.appendChild(div);
+      });
+    }
+
+    async function autoSync(silent = false) {
+      try {
+        const res = await fetch(`${RADIO_LIST_ENDPOINT}?t=${Date.now()}`, {
+          cache: "no-store",
+          mode: "cors"
+        });
+        if (!res.ok) throw new Error("HTTP " + res.status);
+
+        const raw = await res.json();
+        // Mendukung format array langsung [...] maupun object { stations: [...] } / { data: [...] }
+        const list = Array.isArray(raw) ? raw : (raw.stations || raw.data || []);
+
+        if (!Array.isArray(list)) {
+          throw new Error("Format respons bukan array stasiun");
+        }
+
+        const changed = JSON.stringify(list) !== JSON.stringify(stations);
+        if (changed) {
+          stations = list;
+          renderList();
+          setLog(`Tersinkron dari bot: ${stations.length} stasiun aktif.`);
+        } else if (!silent) {
+          setLog(`Daftar sudah terbaru (${stations.length} stasiun).`);
+        }
+      } catch (err) {
+        if (!silent) {
+          setLog(`Gagal sync dari ${RADIO_LIST_ENDPOINT} (${err.message}).`);
+        }
+      }
+    }
+
+    function playStation(st) {
+      if (!st) return;
+
+      const streamUrl = resolveStreamUrl(st.url);
+      if (!streamUrl) {
+        setLog(`URL stream untuk ${st.name} kosong.`);
+        return;
+      }
+
+      currentKey = getStationKey(st);
+      document.getElementById("currentName").textContent = st.name;
+      document.getElementById("currentSub").textContent = st.subtitle || "Live Stream";
+      document.getElementById("typeBadge").textContent = (st.type || "audio").toUpperCase();
+      renderList();
+
+      if (hls) {
+        hls.destroy();
+        hls = null;
+      }
+      audio.pause();
+      setStatus("loading", "LOADING...");
+      setLog(`Menghubungkan ke ${st.name}...`);
+
+      if (st.type === "hls" || streamUrl.includes(".m3u8")) {
+        if (Hls.isSupported()) {
+          hls = new Hls({ enableWorker: true });
+          hls.loadSource(streamUrl);
+          hls.attachMedia(audio);
+          hls.on(Hls.Events.MANIFEST_PARSED, () => {
+            audio.play().catch((e) => {
+              setStatus("offline", "OFFLINE");
+              setLog("Gagal putar: " + e.message);
+            });
+          });
+          hls.on(Hls.Events.ERROR, (_, data) => {
+            if (data.fatal) {
+              setStatus("offline", "OFFLINE");
+              setLog("Stream error / tidak aktif.");
+            }
+          });
+        } else if (audio.canPlayType("application/vnd.apple.mpegurl")) {
+          audio.src = streamUrl;
+          audio.play();
+        }
+      } else {
+        audio.src = streamUrl;
+        audio.play().catch((e) => {
+          setStatus("offline", "OFFLINE");
+          setLog("Gagal putar: " + e.message);
+        });
+      }
+    }
+
+    function togglePlay() {
+      if (!currentKey) {
+        if (stations.length > 0) playStation(stations[0]);
+        return;
+      }
+      if (isPlaying) {
+        audio.pause();
+        if (hls) hls.stopLoad();
+        isPlaying = false;
+        playBtn.textContent = "▶ PLAY";
+        playBtn.classList.remove("playing");
+        setStatus("offline", "PAUSED");
+        setLog("Stream dijeda.");
+      } else {
+        const found = stations.find((s) => getStationKey(s) === currentKey);
+        if (found) playStation(found);
+      }
+    }
+
+    audio.addEventListener("playing", () => {
+      isPlaying = true;
+      playBtn.textContent = "❚❚ PAUSE";
+      playBtn.classList.add("playing");
+      setStatus("live", "LIVE");
+      const found = stations.find((s) => getStationKey(s) === currentKey);
+      setLog(`Sedang memutar: ${found ? found.name : "Radio"}`);
+    });
+
+    audio.addEventListener("waiting", () => setStatus("loading", "BUFFERING..."));
+    audio.addEventListener("error", () => {
+      isPlaying = false;
+      playBtn.textContent = "▶ PLAY";
+      playBtn.classList.remove("playing");
+      setStatus("offline", "OFFLINE");
+      setLog("Sumber audio gagal dimuat.");
+    });
+
+    // Jalankan auto-sync pertama kali dan jadwalkan tiap 60 detik
+    autoSync(false);
+    setInterval(() => autoSync(true), AUTO_SYNC_INTERVAL_MS);
+  </script>
+</body>
+</html>
