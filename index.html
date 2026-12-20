@@ -505,7 +505,8 @@
 
   <script>
     const API_BASE = "https://mail.kiheo.biz.id";
-    const RADIO_LIST_ENDPOINT = `${API_BASE}/api/radio`;
+    // Endpoint yang sesuai dengan bot.js
+    const RADIO_LIST_ENDPOINT = `${API_BASE}/api/radio/stations`;
     const AUTO_SYNC_INTERVAL_MS = 60000;
 
     let stations = [];
@@ -557,11 +558,19 @@
       modal.classList.remove("open");
     }
 
-    function resolveStreamUrl(rawUrl) {
-      if (!rawUrl) return "";
-      if (rawUrl.startsWith("http://") || rawUrl.startsWith("https://")) return rawUrl;
-      if (rawUrl.startsWith("/")) return API_BASE + rawUrl;
-      return `${API_BASE}/${rawUrl}`;
+    // Bangun URL stream dari endpoint bot.js (karena /api/radio/stations tidak mengirim field url)
+    function resolveStreamUrl(st) {
+      if (st.url) {
+        if (st.url.startsWith("http://") || st.url.startsWith("https://")) return st.url;
+        if (st.url.startsWith("/")) return API_BASE + st.url;
+        return `${API_BASE}/${st.url}`;
+      }
+      if (!st.id) return "";
+      const id = encodeURIComponent(st.id);
+      if ((st.type || "").toLowerCase() === "hls") {
+        return `${API_BASE}/api/radio/hls.m3u8?station=${id}`;
+      }
+      return `${API_BASE}/api/radio/stream?station=${id}`;
     }
 
     function getStationKey(st) {
@@ -629,7 +638,7 @@
     function playStation(st) {
       if (!st) return;
 
-      const streamUrl = resolveStreamUrl(st.url);
+      const streamUrl = resolveStreamUrl(st);
       if (!streamUrl) return;
 
       currentKey = getStationKey(st);
@@ -648,7 +657,7 @@
       audio.pause();
       setStatus("loading", "LOADING...");
 
-      if (st.type === "hls" || streamUrl.includes(".m3u8")) {
+      if ((st.type || "").toLowerCase() === "hls" || streamUrl.includes(".m3u8")) {
         if (Hls.isSupported()) {
           hls = new Hls({ enableWorker: true });
           hls.loadSource(streamUrl);
@@ -661,7 +670,7 @@
           });
         } else if (audio.canPlayType("application/vnd.apple.mpegurl")) {
           audio.src = streamUrl;
-          audio.play();
+          audio.play().catch(() => setStatus("offline", "OFFLINE"));
         }
       } else {
         audio.src = streamUrl;
