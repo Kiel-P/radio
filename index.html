@@ -99,6 +99,11 @@
       animation: scroll-inout 8s linear infinite;
     }
 
+    @keyframes scroll-inout {
+      0% { transform: translateX(0); }
+      100% { transform: translateX(-100%); }
+    }
+
     .clock {
       font-size: 0.76rem;
       color: var(--muted);
@@ -138,7 +143,7 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 12px;
+      margin-bottom: 14px;
     }
 
     .badge {
@@ -179,39 +184,150 @@
       border-radius: 999px;
     }
 
+    /* Info Stasiun + Bulatan Equalizer KIHEO */
+    .now-main {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .now-info {
+      flex: 1;
+      min-width: 0;
+      text-align: center;
+    }
+
     .station-title {
       font-family: 'Space Grotesk', sans-serif;
       font-size: 1.25rem;
       font-weight: 700;
-      line-height: 1.3;
+      line-height: 1.25;
+      word-break: break-word;
     }
 
-    .now-marquee {
+    .now-subtitle {
       margin-top: 6px;
       font-size: 0.8rem;
       color: var(--muted);
-      overflow: hidden;
-      white-space: nowrap;
-      border-radius: 8px;
+      line-height: 1.35;
+      text-align: center;
     }
 
-    .now-track {
-      display: inline-block;
-      padding-left: 100%;
-      animation: scroll-inout 11s linear infinite;
+    /* Bulatan KIHEO Equalizer */
+    .eq-disc {
+      position: relative;
+      width: 78px;
+      height: 78px;
+      border-radius: 50%;
+      border: 2.5px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: 3px 3px 0px var(--border);
     }
 
-    @keyframes scroll-inout {
-      0% { transform: translateX(0); }
-      100% { transform: translateX(-100%); }
+    .eq-disc::before,
+    .eq-disc::after {
+      content: "";
+      position: absolute;
+      inset: -6px;
+      border-radius: 50%;
+      border: 2px solid var(--border);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .eq-disc.is-live::before {
+      animation: pulse-ring 1.6s ease-out infinite;
+    }
+
+    .eq-disc.is-live::after {
+      animation: pulse-ring 1.6s ease-out 0.8s infinite;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.65; }
+      100% { transform: scale(1.22); opacity: 0; }
+    }
+
+    .eq-brand {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 4px;
+    }
+
+    .eq-bars {
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      gap: 3px;
+      height: 18px;
+    }
+
+    .eq-bars span {
+      width: 3px;
+      height: 4px;
+      background: var(--border);
+      border-radius: 99px;
+      transition: height 0.2s ease;
+    }
+
+    .eq-disc.is-live .eq-bars span {
+      background: var(--live);
+      animation: eq-bounce 0.9s ease-in-out infinite;
+    }
+
+    .eq-disc.is-live .eq-bars span:nth-child(1) { animation-delay: 0.0s; }
+    .eq-disc.is-live .eq-bars span:nth-child(2) { animation-delay: 0.15s; }
+    .eq-disc.is-live .eq-bars span:nth-child(3) { animation-delay: 0.3s; }
+    .eq-disc.is-live .eq-bars span:nth-child(4) { animation-delay: 0.1s; }
+    .eq-disc.is-live .eq-bars span:nth-child(5) { animation-delay: 0.25s; }
+
+    @keyframes eq-bounce {
+      0%, 100% { height: 4px; }
+      50% { height: 17px; }
     }
 
     .controls {
       display: flex;
-      align-items: center;
+      flex-direction: column;
       gap: 14px;
-      margin-top: 16px;
-      flex-wrap: wrap;
+      margin-top: 18px;
+    }
+
+    .btn-group {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-nav {
+      background: var(--surface);
+      color: var(--text);
+      border: 2px solid var(--border);
+      border-radius: 999px;
+      box-shadow: var(--shadow-sm);
+      width: 44px;
+      height: 44px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      transition: transform 0.1s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-nav:active {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--border);
     }
 
     .btn-play {
@@ -220,7 +336,7 @@
       border: 2.5px solid var(--border);
       border-radius: 999px;
       box-shadow: var(--shadow-sm);
-      padding: 10px 24px;
+      padding: 10px 26px;
       font-family: 'JetBrains Mono', monospace;
       font-size: 0.9rem;
       font-weight: 700;
@@ -241,15 +357,21 @@
     .volume-wrap {
       display: flex;
       align-items: center;
-      gap: 8px;
-      flex: 1;
-      min-width: 130px;
+      gap: 10px;
+      width: 100%;
     }
 
     .volume-wrap span {
       font-size: 0.72rem;
       font-weight: 700;
       color: var(--muted);
+      flex-shrink: 0;
+    }
+
+    .vol-pct {
+      min-width: 36px;
+      text-align: right;
+      color: var(--text) !important;
     }
 
     input[type="range"] {
@@ -456,16 +578,30 @@
         </div>
         <span class="type-pill" id="typeBadge">--</span>
       </div>
-      <div class="station-title" id="currentName">PILIH STASIUN</div>
-      <div class="now-marquee">
-        <span class="now-track" id="nowMarqueeText">Pilih stasiun radio untuk mulai mendengarkan</span>
+
+      <div class="now-main">
+        <div class="now-info">
+          <div class="station-title" id="currentName">PILIH STASIUN</div>
+          <div class="now-subtitle" id="currentSub">Pilih stasiun radio untuk mulai mendengarkan</div>
+        </div>
+        <div class="eq-disc" id="eqDisc">
+          <span class="eq-brand">KIHEO</span>
+          <div class="eq-bars">
+            <span></span><span></span><span></span><span></span><span></span>
+          </div>
+        </div>
       </div>
 
       <div class="controls">
-        <button class="btn-play" id="playBtn" onclick="togglePlay()">▶ PLAY</button>
+        <div class="btn-group">
+          <button class="btn-nav" type="button" title="Stasiun Sebelumnya" onclick="prevStation()">⏮</button>
+          <button class="btn-play" id="playBtn" type="button" onclick="togglePlay()">▶ PLAY</button>
+          <button class="btn-nav" type="button" title="Stasiun Berikutnya" onclick="nextStation()">⏭</button>
+        </div>
         <div class="volume-wrap">
           <span>VOL</span>
-          <input type="range" id="volSlider" min="0" max="1" step="0.05" value="0.9" oninput="setVolume(this.value)" />
+          <input type="range" id="volSlider" min="0" max="1" step="0.01" value="0.9" oninput="setVolume(this.value)" />
+          <span class="vol-pct" id="volPct">90%</span>
         </div>
       </div>
     </div>
@@ -505,7 +641,6 @@
 
   <script>
     const API_BASE = "https://mail.kiheo.biz.id";
-    // Endpoint yang sesuai dengan bot.js
     const RADIO_LIST_ENDPOINT = `${API_BASE}/api/radio/stations`;
     const AUTO_SYNC_INTERVAL_MS = 60000;
 
@@ -518,9 +653,11 @@
     const statusDot = document.getElementById("statusDot");
     const statusText = document.getElementById("statusText");
     const playBtn = document.getElementById("playBtn");
+    const eqDisc = document.getElementById("eqDisc");
     const stationCount = document.getElementById("stationCount");
     const modal = document.getElementById("stationModal");
     const modalList = document.getElementById("modalStationList");
+    const volPct = document.getElementById("volPct");
 
     function updateClock() {
       const now = new Date();
@@ -536,6 +673,7 @@
     function setStatus(state, label) {
       statusDot.className = "dot " + (state === "live" ? "live" : state === "loading" ? "loading" : "");
       statusText.textContent = label;
+      eqDisc.classList.toggle("is-live", state === "live");
     }
 
     function toggleTheme() {
@@ -546,8 +684,12 @@
     }
 
     function setVolume(val) {
-      audio.volume = parseFloat(val);
+      const v = parseFloat(val);
+      audio.volume = v;
+      volPct.textContent = Math.round(v * 100) + "%";
     }
+
+    audio.volume = 0.9;
 
     function openModal() {
       renderModalList();
@@ -558,7 +700,6 @@
       modal.classList.remove("open");
     }
 
-    // Bangun URL stream dari endpoint bot.js (karena /api/radio/stations tidak mengirim field url)
     function resolveStreamUrl(st) {
       if (st.url) {
         if (st.url.startsWith("http://") || st.url.startsWith("https://")) return st.url;
@@ -575,6 +716,24 @@
 
     function getStationKey(st) {
       return st.id || st.url || st.name;
+    }
+
+    function getCurrentIndex() {
+      return stations.findIndex((s) => getStationKey(s) === currentKey);
+    }
+
+    function prevStation() {
+      if (stations.length === 0) return;
+      const idx = getCurrentIndex();
+      const prevIdx = idx <= 0 ? stations.length - 1 : idx - 1;
+      playStation(stations[prevIdx]);
+    }
+
+    function nextStation() {
+      if (stations.length === 0) return;
+      const idx = getCurrentIndex();
+      const nextIdx = idx < 0 || idx >= stations.length - 1 ? 0 : idx + 1;
+      playStation(stations[nextIdx]);
     }
 
     function updateSelectorCard(st) {
@@ -642,10 +801,8 @@
       if (!streamUrl) return;
 
       currentKey = getStationKey(st);
-      const subText = st.subtitle || "Live Stream";
-
       document.getElementById("currentName").textContent = st.name;
-      document.getElementById("nowMarqueeText").textContent = `${st.name} — ${subText}`;
+      document.getElementById("currentSub").textContent = st.subtitle || "Live Stream";
       document.getElementById("typeBadge").textContent = (st.type || "audio").toUpperCase();
       updateSelectorCard(st);
       renderModalList();
